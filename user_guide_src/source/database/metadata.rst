@@ -128,5 +128,5 @@ database:
 -  name - column name
 -  max_length - maximum length of the column
 -  primary_key - 1 if the column is a primary key
--  is_nullable - 1 if the column is nullable (MySQLi, PDO MySQL, PostgreSQL, PDO PostgreSQL, SQLite3, PDO SQLite, SQLSRV, PDO SQLSRV, PDO DBLIB and MSSQL drivers)
+-  is_nullable - 1 if the column is nullable (MySQLi, PDO MySQL, PostgreSQL, PDO PostgreSQL, SQLite3, PDO SQLite, SQLSRV, PDO SQLSRV, PDO DBLIB, MSSQL, OCI8 and PDO OCI drivers)
 -  type - the type of the column
