@@ -172,7 +172,10 @@ class CI_DB_pdo_firebird_driver extends CI_DB_pdo_driver {
 					ELSE NULL
 				END AS "type",
 				"fields"."RDB$FIELD_LENGTH" AS "max_length",
-				"rfields"."RDB$DEFAULT_VALUE" AS "default"
+				"rfields"."RDB$DEFAULT_VALUE" AS "default",
+				CASE WHEN COALESCE("rfields"."RDB$NULL_FLAG", 0) = 1
+					OR COALESCE("fields"."RDB$NULL_FLAG", 0) = 1
+					THEN 0 ELSE 1 END AS "is_nullable"
 			FROM "RDB$RELATION_FIELDS" "rfields"
 				JOIN "RDB$FIELDS" "fields" ON "rfields"."RDB$FIELD_SOURCE" = "fields"."RDB$FIELD_NAME"
 			WHERE "rfields"."RDB$RELATION_NAME" = '.$this->escape($table).'
