@@ -224,7 +224,8 @@ class CI_DB_pdo_informix_driver extends CI_DB_pdo_driver {
 				CASE "sysdefaults"."type"
 					WHEN \'L\' THEN "sysdefaults"."default"
 					ELSE NULL
-				END AS "default"
+				END AS "default",
+				CASE WHEN MOD("syscolumns"."coltype", 512) >= 256 THEN 0 ELSE 1 END AS "is_nullable"
 			FROM "syscolumns", "systables", "sysdefaults"
 			WHERE "syscolumns"."tabid" = "systables"."tabid"
 				AND "systables"."tabid" = "sysdefaults"."tabid"
