@@ -269,9 +269,14 @@ class CI_DB_pdo_pgsql_driver extends CI_DB_pdo_driver {
 	 */
 	public function field_data($table)
 	{
-		$sql = 'SELECT "column_name", "data_type", "character_maximum_length", "numeric_precision", "column_default", "is_nullable"
-			FROM "information_schema"."columns"
-			WHERE "table_schema" = \''.$this->schema.'\' AND LOWER("table_name") = '.$this->escape(strtolower($table));
+		$sql = 'SELECT "column_name", "data_type", "character_maximum_length", "numeric_precision", "column_default", "is_nullable",'
+			.' EXISTS (SELECT 1 FROM "information_schema"."table_constraints" AS "tc"'
+			.' JOIN "information_schema"."key_column_usage" AS "kcu"'
+			.' ON "tc"."constraint_name" = "kcu"."constraint_name" AND "tc"."table_schema" = "kcu"."table_schema"'
+			.' WHERE "tc"."constraint_type" = \'PRIMARY KEY\' AND "tc"."table_schema" = \''.$this->schema.'\''
+			.' AND LOWER("tc"."table_name") = LOWER("columns"."table_name") AND "kcu"."column_name" = "columns"."column_name")::int AS "primary_key"'
+			.' FROM "information_schema"."columns"'
+			.' WHERE "table_schema" = \''.$this->schema.'\' AND LOWER("table_name") = '.$this->escape(strtolower($table));
 
 		if (($query = $this->query($sql)) === FALSE)
 		{
@@ -288,6 +293,7 @@ class CI_DB_pdo_pgsql_driver extends CI_DB_pdo_driver {
 			$retval[$i]->max_length		= ($query[$i]->character_maximum_length > 0) ? $query[$i]->character_maximum_length : $query[$i]->numeric_precision;
 			$retval[$i]->default		= $query[$i]->column_default;
 			$retval[$i]->is_nullable	= (int) ($query[$i]->is_nullable === 'YES');
+			$retval[$i]->primary_key	= (int) $query[$i]->primary_key;
 		}
 
 		return $retval;
